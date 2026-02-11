@@ -1,38 +1,18 @@
-const express = require('express');
-const mongoose = require('mongoose');
-const cors = require('cors');
+const app = require('./src/app');
+const prisma = require('./src/utils/prismaClient'); // Import prisma client
 require('dotenv').config();
 
-// 1. IMPORT DES ROUTES (Déplace-les ici en haut)
-const authRoutes = require('./routes/auth');
-const instituteRoutes = require('./routes/institutes');
+const PORT = process.env.PORT || 5000;
 
-const app = express();
-
-// 2. MIDDLEWARES
-app.use(cors()); 
-app.use(express.json()); 
-
-// 3. UTILISATION DES ROUTES (Ajoute-les ici)
-app.use('/api/auth', authRoutes);
-app.use('/api/institutes', instituteRoutes);
-// 4. CONNEXION À MONGODB
-const mongoURI = process.env.MONGO_URI;
-mongoose.connect(mongoURI)
+// Connect to database and then start the server
+prisma.$connect()
     .then(() => {
-        console.log(" Félicitations ! Connecté à MongoDB ");
+        console.log("Félicitations ! Connecté à PostgreSQL avec Prisma");
+        app.listen(PORT, () => {
+            console.log(`Serveur lancé sur : http://localhost:${PORT}`);
+        });
     })
     .catch((err) => {
-        console.error("Erreur de connexion à MongoDB :", err);
+        console.error("Erreur de connexion à PostgreSQL avec Prisma :", err);
+        process.exit(1); // Exit process if database connection fails
     });
-
-// 5. ROUTE DE TEST
-app.get('/', (req, res) => {
-    res.send("Le serveur BeautyCenter fonctionne parfaitement !");
-});
-
-// 6. LANCEMENT DU SERVEUR (Toujours en dernier)
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-    console.log(` Serveur lancé sur : http://localhost:${PORT}`);
-});

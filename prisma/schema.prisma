@@ -1,0 +1,102 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String      @id @default(cuid())
+  email         String      @unique
+  password      String
+  name          String?
+  role          Role        @default(CLIENT)
+  status        UserStatus  @default(ACTIVE) // Added status field for User
+  phone         String?
+  createdAt     DateTime    @default(now())
+  institute     Institute?
+  reservations  Reservation[]
+}
+
+model Institute {
+  id            String        @id @default(cuid())
+  userId        String        @unique
+  user          User          @relation(fields: [userId], references: [id])
+  name          String
+  description   String?
+  address       String
+  city          String
+  logo          String?
+  status        InstituteStatus @default(PENDING) // Added status field for Institute
+  createdAt     DateTime      @default(now())
+  apprentis     Apprenti[]
+  services      Service[]
+}
+
+model Apprenti {
+  id            String      @id @default(cuid())
+  institutId    String
+  institute     Institute   @relation(fields: [institutId], references: [id])
+  name          String
+  specialty     String?
+  bio           String?
+  photo         String?
+  experienceYears Int?
+  createdAt     DateTime    @default(now())
+  reservations  Reservation[]
+}
+
+model Service {
+  id            String      @id @default(cuid())
+  institutId    String
+  institute     Institute   @relation(fields: [institutId], references: [id])
+  name          String
+  category      String?
+  description   String?
+  price         Float
+  duration      String?
+  createdAt     DateTime    @default(now())
+  reservations  Reservation[]
+}
+
+model Reservation {
+  id            String      @id @default(cuid())
+  clientId      String
+  client        User        @relation(fields: [clientId], references: [id])
+  serviceId     String
+  service       Service     @relation(fields: [serviceId], references: [id])
+  apprentiId    String
+  apprenti      Apprenti    @relation(fields: [apprentiId], references: [id])
+  dateTime      DateTime
+  status        ReservationStatus @default(PENDING)
+  createdAt     DateTime    @default(now())
+}
+
+enum Role {
+  CLIENT
+  INSTITUT
+  ADMIN
+}
+
+enum ReservationStatus {
+  PENDING
+  ACCEPTED
+  REFUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum UserStatus { // New enum for User status
+  ACTIVE
+  SUSPENDED
+}
+
+enum InstituteStatus { // New enum for Institute status
+  PENDING
+  APPROVED
+  REJECTED
+}
